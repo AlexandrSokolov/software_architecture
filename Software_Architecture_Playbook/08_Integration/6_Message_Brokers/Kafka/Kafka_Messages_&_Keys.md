@@ -163,67 +163,74 @@ In Kafka you add, never edit.
 
 </details>
 
-### Kafka consumer — how is delivery guaranteed?
+### Kafka — how long are messages kept?
 <details><summary>Show answer</summary>
 
-By committing only what was handled.
+Until the topic's retention limit — by time or by size, whichever comes first.
 
-- **Offset** — a growing number Kafka gives each message inside a partition; it marks a position in that partition.
-- **Position** — kept in the consumer's memory: where the next `poll()` reads from. It moves forward as soon as
-  `poll()` returns messages, before they are handled.
-- **Committed offset** — kept by Kafka in the internal topic `__consumer_offsets`: how far the consumer has confirmed
-  handling. Used only when the consumer starts or takes over partitions.
-
-Commit only after handling, and after a failure move the position back. Then nothing is lost: after a crash, reading
-restarts from the last commit and repeats what came after it. This is at-least-once — the handler must be safe to
-repeat.
+- **By time** — `retention.ms`, 7 days by default.
+- **By size** — `retention.bytes`, per partition; no limit by default.
+- **Per topic** — a topic can override the broker default (e.g. metrics for hours, user tracking for days).
+- **A minimum, not exact** — Kafka deletes whole log files (segments), so messages may live a bit longer than the
+  limit.
+- **Read or not doesn't matter** — retention ignores consumers: a consumer that falls behind the limit loses unread
+  messages.
 
 </details>
 
-### Plain `KafkaConsumer`, handling a message fails — what happens?
+### Kafka topic, only the latest value per key matters — how to keep it?
 <details><summary>Show answer</summary>
 
-The failed messages are skipped, unless your code moves back.
+Log compaction: Kafka keeps only the last message for each key and removes older messages with the same key.
+Set with `cleanup.policy=compact` (the default, `delete`, is plain retention).
 
-- **Consumer alive** — the next `poll()` reads on from its position, past the failed messages.
-- **Auto-commit (on by default)** — commits that position on a later `poll()`, so even after a crash no consumer reads
-  them again: they are lost.
-- **To get at-least-once** — turn auto-commit off, commit after handling (`commitSync()`), and on failure call `seek()`
-  back to the failed message.
+- **For changelog-type data** — e.g. current price per product: a new consumer reads the topic and gets the current
+  value of every key.
+- **Not instant** — compaction runs in the background on older log segments; the newest part still holds several
+  messages per key, so a reader may see old values too.
+- **Delete a key** — send a message with that key and an empty value (tombstone); after compaction the key is gone,
+  later the tombstone itself too.
 
-Example, committed offset = 100:
-1. `poll()` returns messages 100–109; position = 110, committed still 100.
-2. Handling fails at message 105.
-3. Next `poll()` reads from position 110 — messages 105–109 are skipped.
-4. Auto-commit commits 110.
-5. The consumer crashes; the next one starts from committed 110 — 105–109 are never read again.
-
-The plain client gives the tools; the guarantee is your code.
+Compaction keeps the current state, not the history.
 
 </details>
 
-### Spring Kafka, handling a message fails — what happens?
+
+
+### Kafka data in a second data center — does Kafka replication cover it?
 <details><summary>Show answer</summary>
 
-TODO
+No: Kafka replication works only inside one cluster. Copying to another cluster needs a separate tool — MirrorMaker
+(today MirrorMaker 2): a consumer reads from the source cluster, a producer writes to the target one.
 
-The failed message is read again.
+- **The copy lags behind** — it runs asynchronously, so on a switch to the second data center the latest messages may
+  be missing.
 
-- **A wrapper around `KafkaConsumer`** — its listener container calls `poll()` and then your `@KafkaListener`.
-- **Commit after success** — Spring commits only after the listener returns without an exception; Kafka's
-  auto-commit is off.
-- **On an exception** — the error handler (`DefaultErrorHandler`) calls `seek()` back to the failed message, so the
-  next `poll()` returns it again.
-- **Retries run out** (default: 10 tries) — the message is logged and skipped, unless you configure a recoverer that
-  sends it to a dead-letter topic.
+</details>
 
-Example, committed offset = 100:
-1. `poll()` returns messages 100–109; position = 110.
-2. The listener handles 100–104, then throws on 105.
-3. The error handler calls `seek()` → position = 105.
-4. Next `poll()` returns 105–109 again.
-5. If 105 still fails after 10 tries, it is logged and skipped; position moves to 106 and reading goes on.
+### Broker to consumer — which delivery models?
+<details><summary>Show answer</summary>
 
-At-least-once is built in — but only up to the retry limit.
+Two: the broker pushes, or the consumer pulls.
+
+- **Push** — the broker sends messages to the consumer as soon as they arrive (e.g. RabbitMQ).
+  - **Gain:** low latency; a simple consumer.
+  - **Cost:** the broker must keep up with each consumer's speed; a slow consumer gets flooded unless the broker limits
+    how many unconfirmed messages it sends (prefetch).
+- **Pull** — the consumer asks the broker for the next messages when it is ready.
+  - **Gain:** the consumer sets its own pace; it can take many messages at once.
+  - **Cost:** requests that come back empty when nothing is new; a bit more latency.
+
+</details>
+
+### Kafka consumer — how do messages reach it, and why?
+<details><summary>Show answer</summary>
+
+Pull: the consumer calls `poll()` and asks the broker for messages from its position.
+
+- **Own pace** — a slow consumer just falls behind; messages wait on disk, the broker doesn't track or slow anyone.
+- **Batches** — one request returns many messages, which gives high throughput.
+- **Reading again** — the consumer chooses the offset, so it can go back and replay.
+- **No empty spinning** — long polling: the broker holds the request until data arrives or a short timeout passes.
 
 </details>
