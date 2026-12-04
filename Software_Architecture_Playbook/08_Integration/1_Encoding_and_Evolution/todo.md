@@ -1,3 +1,33 @@
+## todo 1
+
+### Writer moved to a new schema, readers not updated — how does Avro keep them working?
+<details><summary>Show answer</summary>
+
+Schema resolution: each message is read with two schemas, the writer's (used to encode it) and the reader's (what the
+app expects); Avro matches fields by name.
+
+- **Field only in the writer's schema** — the reader skips it, e.g. `faxNumber` once the reader moved to `email`.
+- **Field only in the reader's schema** — filled with its default, e.g. `email` = null in old messages.
+- **Conditions**
+  - the two schemas must be compatible by Avro's rules, e.g. an added or removed field needs a default;
+  - the reader needs the writer's schema too — Avro binary data carries only values in schema order, no field names.
+
+Compatible changes need no reader update and no rewrite of old data.
+
+</details>
+
+### Java code works with Avro data — which object types?
+<details><summary>Show answer</summary>
+
+Two: generated classes or generic records.
+
+- **Generated (specific) classes** — generated from the schema by the Avro Maven plugin or `avro-tools`, with getters
+  and setters: type-safe, but a schema change means regenerating and rebuilding.
+- **Generic records** — `GenericRecord`, a field map plus its schema, `record.put("email", ...)`: no code generation,
+  works with schemas known only at runtime, but no compile-time checks.
+
+</details>
+
 ## todo discussion
 
 **What "deploy order" means.** When you change a format, the writer and the reader can't both switch at the same instant. One goes first, and during the gap one side is old and the other is new. Which side goes first decides which direction must work in that gap:
