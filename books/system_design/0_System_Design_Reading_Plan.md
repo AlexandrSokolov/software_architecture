@@ -20,7 +20,7 @@
 ## Этапы
 
 1. **Этап 1 — каркас любого ответа**
-   1. Как вести интервью → `03_System_Foundations`
+   1. System Design Interview → `03_System_Foundations/3_System_Design_Interview`
    2. Нефункциональные требования и оценки → `03_System_Foundations/2_Nonfunctional_Requirements` (оценки — `3.2.8_Capacity_Estimation.md`)
    3. Снижение нагрузки и устойчивость → `06_Resilience`
    4. Сообщения и real-time → `06_Resilience` (6.2, 6.6), `08_Integration`
