@@ -1,0 +1,125 @@
+# Книга 3 — Alex Xu, *System Design Interview — An Insider's Guide*, Volume 1 (2nd ed., 2020): оглавление
+
+> Главы — из оглавления книги. Подпункты — ключевые темы главы, а не заголовки разделов книги.
+> Главы 4–15 идут по 4 шагам из гл. 3: понять задачу → общая схема → углубление → итоги.
+
+- Forward
+- Chapter 1: Scale From Zero To Millions Of Users
+  - Single server setup
+  - Database (relational vs non-relational)
+  - Vertical scaling vs horizontal scaling
+  - Load balancer
+  - Database replication
+  - Cache (cache tier, considerations)
+  - Content delivery network (CDN)
+  - Stateless web tier
+  - Data centers
+  - Message queue
+  - Logging, metrics, automation
+  - Database scaling (vertical, horizontal — sharding)
+  - Millions of users and beyond
+- Chapter 2: Back-of-the-envelope Estimation
+  - Power of two
+  - Latency numbers every programmer should know
+  - Availability numbers
+  - Example: estimate Twitter QPS and storage requirements
+  - Tips
+- Chapter 3: A Framework For System Design Interviews
+  - Step 1: Understand the problem and establish design scope
+  - Step 2: Propose high-level design and get buy-in
+  - Step 3: Design deep dive
+  - Step 4: Wrap up
+  - Dos and don'ts, time allocation
+- Chapter 4: Design A Rate Limiter
+  - Where to put the rate limiter (client, server, middleware, API gateway)
+  - Algorithms: token bucket, leaking bucket, fixed window counter, sliding window log, sliding window counter
+  - High-level architecture (counters in Redis: INCR, EXPIRE)
+  - Rate limiting rules, exceeding the limit (HTTP 429, response headers)
+  - Distributed environment: race conditions, synchronization
+  - Performance optimization, monitoring
+  - Hard vs soft limiting, rate limiting at other layers, client best practices
+- Chapter 5: Design Consistent Hashing
+  - The rehashing problem
+  - Hash space and hash ring
+  - Server lookup, adding and removing a server
+  - Problems of the basic approach
+  - Virtual nodes
+  - Find affected keys
+- Chapter 6: Design A Key-value Store
+  - Single server key-value store
+  - Distributed key-value store, CAP theorem
+  - Data partition
+  - Data replication
+  - Consistency: quorum consensus (N, W, R), consistency models
+  - Inconsistency resolution: versioning, vector clocks
+  - Handling failures: gossip protocol, sloppy quorum, hinted handoff, anti-entropy with Merkle trees, data center outage
+  - System architecture, write path (commit log, memtable, SSTable), read path (Bloom filter)
+- Chapter 7: Design A Unique ID Generator In Distributed Systems
+  - Multi-master replication
+  - UUID
+  - Ticket server
+  - Twitter snowflake approach
+  - Clock synchronization, section length tuning, availability
+- Chapter 8: Design A URL Shortener
+  - Back-of-the-envelope estimation
+  - API endpoints, URL redirecting (301 vs 302)
+  - Data model
+  - Hash function: hash + collision resolution (Bloom filter), base 62 conversion
+  - URL shortening and redirecting deep dive (cache)
+  - Rate limiter, web server scaling, database scaling, analytics, availability
+- Chapter 9: Design A Web Crawler
+  - Seed URLs, URL frontier, HTML downloader, DNS resolver, content parser
+  - Content seen? (deduplication by hash), URL filter, URL seen? (Bloom filter)
+  - DFS vs BFS
+  - URL frontier: politeness, priority, freshness, storage
+  - HTML downloader: robots.txt, performance (distributed crawl, DNS cache, locality, timeout)
+  - Robustness, extensibility
+  - Detect and avoid problematic content: redundant content, spider traps, data noise
+- Chapter 10: Design A Notification System
+  - Notification types: iOS push, Android push, SMS, email
+  - Contact info gathering flow
+  - Notification sending flow, message queues per type, workers
+  - Reliability: prevent data loss, notification log, retry, deduplication
+  - Notification template, settings, rate limiting
+  - Security in push notifications, monitoring queued notifications, events tracking
+- Chapter 11: Design A News Feed System
+  - Feed publishing flow
+  - News feed building flow
+  - Fanout service: fanout on write vs fanout on read, hybrid (celebrity problem)
+  - News feed retrieval
+  - Cache architecture (news feed, content, social graph, action, counters)
+- Chapter 12: Design A Chat System
+  - Polling, long polling, WebSocket
+  - Stateless vs stateful services, third-party integration (push)
+  - Storage: key-value store for chat history
+  - Data models: 1-on-1 and group messages, message ID
+  - Service discovery (ZooKeeper)
+  - Message flows: 1-on-1, sync across multiple devices, small group chat
+  - Online presence: login, logout, disconnection (heartbeat), online status fanout
+- Chapter 13: Design A Search Autocomplete System
+  - Data gathering service, query service
+  - Trie data structure, limit max prefix length, cache top search queries at each node
+  - Data gathering service (analytics logs, aggregators, workers, trie cache, trie DB)
+  - Query service, trie operations (create, update, delete)
+  - Scale the storage (sharding)
+  - Filter layer
+- Chapter 14: Design YouTube
+  - Video uploading flow (pre-signed upload URL)
+  - Video streaming flow, streaming protocols
+  - Video transcoding: DAG model, architecture (preprocessor, DAG scheduler, resource manager, task workers)
+  - System optimizations: speed (parallel upload, upload centers), safety, cost-saving (CDN)
+  - Error handling
+- Chapter 15: Design Google Drive
+  - APIs: upload (simple, resumable), download, get file revisions
+  - Move away from a single server
+  - Sync conflicts
+  - Block servers: delta sync, compression
+  - High consistency requirement (metadata DB)
+  - Metadata database, upload flow, download flow
+  - Notification service (long polling)
+  - Save storage space: deduplication, versioning limits, cold storage
+  - Failure handling
+- Chapter 16: The Learning Continues
+  - Real-world systems
+  - Company engineering blogs
+- Afterword

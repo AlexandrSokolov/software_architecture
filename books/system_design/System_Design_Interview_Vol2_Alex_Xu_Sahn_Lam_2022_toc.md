@@ -1,0 +1,134 @@
+# Книга 4 — Alex Xu, Sahn Lam, *System Design Interview — An Insider's Guide*, Volume 2 (2022): оглавление
+
+> Главы — из оглавления книги. Подпункты — ключевые темы главы, а не заголовки разделов книги.
+> Все главы идут по 4 шагам: понять задачу → общая схема → углубление → итоги.
+
+- Foreword
+- Acknowledgements
+- Chapter 1: Proximity Service
+  - Location-based service (LBS) and business service, read-heavy
+  - Geospatial indexing: two-dimensional search, evenly divided grid
+  - Geohash (boundary issues, neighboring cells)
+  - Quadtree (build, memory, rebuild)
+  - Google S2 (Hilbert curve), geohash vs quadtree
+  - Scale the database: business table, geospatial index table (sharding vs read replicas)
+  - Caching (cache keys, geohash-based cache)
+  - Region and availability zones, filter results by time or business type
+- Chapter 2: Nearby Friends
+  - Periodic location updates over WebSocket
+  - Location cache (Redis with TTL), location history database
+  - Redis pub/sub as a routing layer (one channel per user)
+  - Fan-out of location updates to friends
+  - Scaling WebSocket servers (stateful), scaling Redis pub/sub (consistent hashing, service discovery)
+  - Adding / removing friends, users with many friends, nearby random people
+  - Alternative to Redis pub/sub (Erlang)
+- Chapter 3: Google Maps
+  - Map 101: positioning system, going from 3D to 2D, geocoding, geohashing
+  - Map rendering: tiling, zoom levels
+  - Road data processing for navigation: routing graph, routing tiles, hierarchical routing tiles
+  - Location service (user location data, Cassandra, Kafka)
+  - Navigation service: shortest-path service, ETA service, ranker, updater services
+  - Rendering map: precomputed tiles on CDN, vector tiles
+  - Adaptive ETA and rerouting, delivery protocols (mobile push, WebSocket)
+- Chapter 4: Distributed Message Queue
+  - Messaging models: point-to-point, publish-subscribe
+  - Topics, partitions, brokers, consumer groups
+  - Data storage: write-ahead log (WAL), segments
+  - Message data structure, batching
+  - Producer flow (routing layer, buffer), consumer flow (push vs pull)
+  - Consumer rebalancing, state storage, metadata storage (ZooKeeper)
+  - Replication: in-sync replicas (ISR), ACK settings
+  - Scalability (producer, consumer, broker, partition)
+  - Delivery semantics: at-most once, at-least once, exactly once
+  - Advanced features: message filtering, delayed and scheduled messages
+- Chapter 5: Metrics Monitoring and Alerting System
+  - Data model: time series
+  - Data access pattern (write-heavy), time-series database
+  - Metrics collection: pull vs push model
+  - Scale the metrics transmission pipeline (Kafka)
+  - Where aggregations can happen (collection agent, ingestion pipeline, query side)
+  - Query service, cache layer, query language
+  - Storage layer: space optimization (encoding, compression, downsampling, cold storage)
+  - Alerting system, visualization system
+- Chapter 6: Ad Click Event Aggregation
+  - Query API and data model (raw vs aggregated data)
+  - Lambda vs Kappa architecture, MapReduce DAG
+  - Aggregation service: aggregate the number of clicks, top N most clicked ads, data filtering
+  - Streaming vs batching, data recalculation
+  - Time: event time vs processing time, watermark
+  - Aggregation window: tumbling, sliding
+  - Delivery guarantees: exactly-once processing, deduplication
+  - Scale the system: message queue, aggregation service, database; hotspot issue
+  - Fault tolerance (snapshots), data monitoring and correctness (reconciliation)
+- Chapter 7: Hotel Reservation System
+  - API design, data model (room type inventory)
+  - Microservice architecture: service-per-database
+  - Concurrency issues: double booking (idempotent API, idempotency key)
+  - Race conditions: pessimistic locking, optimistic locking, database constraints
+  - Scalability: database sharding, caching (inventory cache)
+  - Data consistency among services: two-phase commit (2PC), saga
+- Chapter 8: Distributed Email Service
+  - Email protocols: SMTP, POP, IMAP, HTTPS; DNS (MX records); attachments (MIME)
+  - Traditional mail servers and their limits
+  - Distributed mail server architecture: webmail, web servers, real-time servers (WebSocket)
+  - Metadata database, attachment store, distributed cache, search store
+  - Email sending flow, email receiving flow
+  - Metadata database: characteristics, choice of database, data model (partition key), consistency trade-off
+  - Email deliverability (spam, sender reputation)
+  - Search (Elasticsearch vs custom search solution)
+  - Scalability and availability
+- Chapter 9: S3-like Object Storage
+  - Storage system 101: block, file, object storage
+  - Terminology: bucket, object, versioning, URI, SLA
+  - High-level design: API service, IAM, data store, metadata store
+  - Uploading and downloading an object
+  - Data store: data routing service, placement service, data nodes
+  - Data organization (small objects in large files), object lookup
+  - Durability: replication, erasure coding, correctness verification (checksum)
+  - Metadata data model, scale the bucket table and object table
+  - Listing objects in a bucket, object versioning
+  - Optimizing uploads of large files (multipart upload)
+  - Garbage collection
+- Chapter 10: Real-time Gaming Leaderboard
+  - API design, data models
+  - Relational database solution and its limits
+  - Redis solution: sorted sets (ZADD, ZINCRBY, ZRANGE, ZREVRANK), skip list
+  - Storage requirement
+  - Cloud provider: manage own services vs build on cloud (AWS Lambda, serverless)
+  - Scaling Redis: data sharding (fixed partition vs hash partition)
+  - Alternative solution: NoSQL (DynamoDB, global secondary indexes)
+  - Faster retrieval and breaking ties, system failure recovery
+- Chapter 11: Payment System
+  - Pay-in flow: payment service, payment executor, payment service provider (PSP), ledger, wallet
+  - APIs for payment service, data model
+  - Double-entry ledger system
+  - Hosted payment page
+  - Pay-out flow
+  - PSP integration
+  - Reconciliation
+  - Handling payment processing delays
+  - Communication among internal services: synchronous vs asynchronous
+  - Handling failed payments: retry queue, dead letter queue
+  - Exactly-once delivery: retry + idempotency
+  - Consistency, payment security
+- Chapter 12: Digital Wallet
+  - In-memory sharding solution (Redis)
+  - Distributed transactions: two-phase commit (2PC), try-confirm/cancel (TCC), saga
+  - Event sourcing: command, event, state, state machine
+  - Reproducibility, command-query responsibility segregation (CQRS)
+  - High-performance event sourcing: file-based command and event list, file-based state, snapshot
+  - Reliable high-performance event sourcing: consensus (Raft), reliable solution
+  - Distributed event sourcing: pull vs push, distributed transaction
+- Chapter 13: Stock Exchange
+  - Business knowledge 101: broker, institutional client, limit order, market order, market data levels, candlestick chart, FIX
+  - Trading flow, market data flow, reporting flow
+  - Matching engine, sequencer, order manager, client gateway
+  - Market data publisher, reporter
+  - API design, data models: product, order, execution; order book; candlestick chart
+  - Performance: application loop, mmap, event sourcing
+  - High availability, fault tolerance (Raft)
+  - Matching algorithms, determinism
+  - Market data publisher optimizations, distribution fairness, multicast, colocation
+  - Network security
+- Afterword
+- Index

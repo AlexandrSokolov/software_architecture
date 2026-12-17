@@ -1,0 +1,296 @@
+# Книга 1 — Rylan Liu, *System Design Interview Fundamentals* (2021): оглавление
+
+- Chapter 1: Understanding System Design Interview
+  - Introduction & Goals
+  - System Design Interview Framework
+  - System Design Technical Fundamentals
+  - System Design Interview Questions
+  - Why Should You Care about System Design?
+  - The Purpose of a System Design Interview
+  - How do I Prepare for a System Design Interview?
+- Chapter 2: System Design Interview Framework
+  - System Design Interview Framework Flow
+  - Step 1: Gather Requirements
+    - Purpose
+    - Functional Requirements
+    - Non-Functional Requirements
+    - Scale
+    - Performance Constraints
+  - Step 2: Define API
+    - Purpose
+    - How to Define API
+  - Step 3: Define High-Level Diagram Design
+    - Purpose
+    - Position of High-Level Design
+    - How to Approach High-Level Design
+  - Step 4: Data Model and Schema
+    - Purpose
+    - How to Approach Data Model and Schema
+  - Step 5: End to End Flow
+    - Purpose
+  - Step 6: Deep Dive Design
+    - Purpose
+    - How to Approach Deep Dive Design
+    - How to Come Up with Discussion Points
+    - How to Frame a Solution Discussion
+    - Priority of Discussion
+- Chapter 3: Interviewer's Perspective
+  - Rubric Leveling Explained
+  - Rubric Examples for Each Section
+    - Functional Requirement Gathering
+    - Non Functional Requirement Gathering
+    - API Design
+    - High-Level Diagram
+    - Data Structure and Schema
+    - Deep Dives
+- Chapter 4: Communication Tactics and Common Mistakes
+  - Improve Public Speaking
+  - Keep the Requirements Simple
+  - Conclude and Make a Stance
+  - Articulate Your Thoughts
+  - Control the Interview
+  - Listen to the Interviewer
+  - Talk Over the Interviewer
+  - Show Confidence with Your Justifications
+  - Resolving Disagreement
+  - Discussion Point With Trade-Offs
+  - Quality Over Quantity
+  - Math With a Purpose
+  - Focus on the Right Things
+  - Spewing Technical Details With an Intention
+  - Don't Jump Into a Real-World Design
+- Chapter 5: Technical Toolbox
+  - Back-of-the-Envelope Math
+    - What is the Purpose?
+    - Do I Need to Do Math?
+    - Types of Back-of-the-Envelope Calculations
+    - Back-of-the-Envelope Calculation Techniques
+    - Common Mistakes
+  - API Design
+    - Idempotency
+    - Client vs Server Generated Data
+    - Efficiency
+    - Correctness
+    - Focus on the Core
+  - Schema Design
+    - Defining Schemas
+  - Indexing Strategies
+    - What is Indexing?
+    - Primary Index
+    - Secondary Index
+    - Index Use Cases
+  - Databases
+    - Definition
+    - Purpose
+    - How Do I Choose a Database?
+    - Types of Databases
+  - Real-Time Data Update
+    - Use Case
+    - Short Poll
+    - Long Poll
+    - Server-Sent Event
+    - WebSocket
+    - How to Pick a Protocol
+    - How to Scale WebSockets
+    - WebSocket Load Balancer
+    - Is Connection Still Alive?
+  - Concurrency Control and Transaction
+    - Definition
+    - Purpose and Examples
+    - Single Thread
+    - Single Thread Micro Batch
+    - Partition Into Multiple Serial Processing
+    - Pessimistic Locking
+    - Optimistic Locking
+    - Change Product Requirement to Simplify
+    - How to Pick a Concurrency Strategy
+  - Replication
+    - Definition
+    - Purpose and Examples
+    - Leader-Follower Replication
+    - Leader-Leader Replication
+    - Leaderless Replication
+    - How to Pick a Replication Strategy
+    - What Should Be My Replication Factor?
+  - Sharding Strategies
+    - Definition
+    - Purpose and Examples
+    - Vertical Sharding
+    - Horizontal Sharding
+  - Cache Strategies
+    - Definition
+    - Purpose and Examples
+    - Cache Considerations
+    - Thundering Herd
+  - Asynchronous Processing
+    - Definition
+    - Purpose
+    - Synchronous and Asynchronous
+    - Reasons for Asynchronous Processing
+  - Batch Processing
+    - Purpose
+    - Build Reverse Index for Search
+    - Word Count for Document
+    - Considerations
+  - Stream Processing
+    - Purpose
+    - System is Down
+    - Late and Out of Order Events
+    - Watermark
+    - Checkpointing
+    - Batch Size
+  - Lambda Architecture
+    - Batch vs Stream Processing
+    - Lambda Architecture
+  - Queue
+    - Message Queue
+    - Publisher Subscriber
+    - Delivery Semantics and Guarantees
+    - Custom Queue
+  - Conflict Resolution
+    - Last Write Wins
+    - Conflict-Free Replicated Data Type (CRDT)
+    - Keep Records of the Conflict
+    - Custom Conflict Resolution
+  - Security
+    - API Security Considerations
+    - Man in the Middle Attack
+    - Authentication
+  - Timeout
+  - Exponential Backoff
+  - Buffering
+  - Sampling
+  - ID Generator
+    - UUID
+    - Auto Increment
+    - Auto Increment Multiple Machines
+    - Strongly Consistent and Fault Tolerant
+    - Distributed Roughly Sorted ID
+    - Offline Generation
+    - Custom ID
+  - Compression
+    - Lossless vs Lossy
+    - Compression Efficiency
+    - Quality of File
+    - Computing Time to Compress a File
+    - Compatibility of Devices
+    - Compressed File Usage
+  - Pass Only Needed Data
+    - Filtering
+    - Pass Chunk Delta with Rsync
+  - Fail to Open
+  - Distributed Transaction
+    - Money Transfer
+    - Blob Storage and Metadata Storage
+    - Third Party Data Source
+    - Database and Queue
+    - Cache and Storage Update
+    - Abstract Design Choices
+  - Cold Storage
+  - Networking
+    - IP and Port
+    - Domain Name System (DNS)
+    - How to Route to the Closest Region
+    - OSI Model
+  - API Gateway
+  - Content Delivery Network
+    - Improve Latency
+    - Reduce Bandwidth
+    - Better Availability with Redundancy
+    - CDN Considerations
+  - Monitoring
+    - Latency
+    - QPS
+    - Error Rate
+    - Storage
+    - Metrics Count
+  - Full-Text Search
+    - Text to Token Path
+    - Normalize Step
+    - Tokenize Step
+    - Remove Stop Words Step
+    - Stemming
+    - Indexing
+    - N-Gram
+    - Search Query
+    - Ranking
+    - Data Source and Indexing Pipeline
+  - Service Discovery and Request Routing
+    - Load Balancing
+    - Shard Discovery
+  - Product Solutions
+- Chapter 6: System Design Questions
+  - Ridesharing Service
+    - Step 1: Gather Requirements
+    - Step 2: Define API
+    - Step 3: Define High-Level Diagram
+    - Step 4: Schema and Data Structures
+    - Step 5: Summarize End to End Flow
+    - Step 6: Deep Dives
+  - Top Watched YouTube Video
+    - Step 1: Gather Requirements
+    - Step 2: Define API
+    - Step 3: Define High-Level Diagram
+    - Step 4: Schema and Data Structures
+    - Step 5: Summarize End to End Flow
+    - Step 6: Deep Dives
+  - Emoji Broadcasting
+    - Step 1: Gather Requirements
+    - Step 2: Define API
+    - Step 3: Define High-Level Diagram
+    - Step 4: Schema and Data Structures
+    - Step 5: Summarize End to End Flow
+    - Step 6: Deep Dives
+  - Instagram
+    - Step 1: Gather Requirements
+    - Step 2: Define API
+    - Step 3: Define High-Level Diagram
+    - Step 4: Schema and Data Structures
+    - Step 5: Summarize End to End Flow
+    - Step 6: Deep Dives
+  - Distributed Counter
+    - Step 1: Gather Requirements
+    - Step 2: Define API
+    - Step 3: Define High-Level Diagram
+    - Step 4: Schema and Data Structures
+    - Step 5: Summarize End to End Flow
+    - Step 6: Deep Dives
+  - Cloud File Storage
+    - Step 1: Gather Requirements
+    - Step 2: Define API
+    - Step 3: Define High-Level Diagram
+    - Step 4: Schema and Data Structures
+    - Step 5: Summarize End to End Flow
+    - Step 6: Deep Dives
+  - Rate Limiter
+    - Step 1: Gather Requirements
+    - Step 2: Define API
+    - Step 3: Define High-Level Diagram
+    - Step 4: Schema and Data Structures
+    - Step 5: Summarize End to End Flow
+    - Step 6: Deep Dives
+  - Chat Application
+    - Step 1: Gather Requirements
+    - Step 2: Define API
+    - Step 3: Define High-Level Diagram
+    - Step 4: Schema and Data Structures
+    - Step 5: Summarize End to End Flow
+    - Step 6: Deep Dives
+- What's Next
+- Appendix
+  - Appendix 1: Number Conversions
+  - Appendix 2: Capacity Numbers
+  - Appendix 3: Math Number Assumptions
+  - Appendix 4: Product Math Assumptions
+  - Appendix 5: Advanced Concepts
+    - HyperLogLog
+    - Count-Min Sketch
+    - Collaborative Filtering
+    - Operational Transform
+    - Z-Score
+    - EdgeRank
+    - Bloom Filter
+    - TF / IDF
+    - Page Rank
+  - Appendix 6: Security Considerations
+  - Appendix 7: System Design Framework Cheat Sheet
