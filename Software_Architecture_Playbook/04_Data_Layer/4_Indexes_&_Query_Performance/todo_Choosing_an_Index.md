@@ -9,8 +9,49 @@
 
 ## What you control
 
+### TODO — Which index for which feature?
+<details><summary>Show details</summary>
+
+- **Plain values** (numbers, dates, short strings):
+  - exact match, range, sorting, text prefix (`'john%'`) — B-tree, the default
+  - exact match only, on long values (URL, token) — hash
+  - time range in a huge table filled in time order — BRIN
+- **Many values inside one column:**
+  - a field inside JSON, an element of an array — GIN (an inverted index)
+- **Text:**
+  - words in a text — full-text index: GIN on `tsvector` in Postgres, `FULLTEXT` in MySQL
+  - any part of a string (`'%term%'`) — trigram index: GIN with `pg_trgm` in Postgres
+- **Places and intervals:**
+  - points inside an area, nearest places — spatial index: GiST in Postgres, `SPATIAL` in MySQL
+  - overlapping intervals, e.g. two bookings of one room — GiST
+- **Meaning:**
+  - similar texts or images — vector index: HNSW with `pgvector` in Postgres
+
+</details>
+
+### TODO — Each index type: lookup cost and storage
+<details><summary>Show details</summary>
+
+- **Questions for each type:**
+  - how lookup time changes as the number of rows (N) grows
+  - how it stores data — and what that costs on reads, writes and disk
+- **Types:**
+  - B-tree
+    - O(log N), but the base is several hundred (keys per page), not 2
+    - 1 million → 1 billion rows adds only 1–2 levels: almost constant in practice, but not O(1)
+  - Hash
+    - O(1) on average
+  - BRIN
+  - GIN — also as a full-text and a trigram index
+  - GiST / spatial
+  - Vector (HNSW)
+
+</details>
+
 ### Creating an index — what can you choose?
 <details><summary>Show answer</summary>
+
+todo
 
 - **Whether** — each index speeds some reads and slows every write.
 - **Which columns, in what order** → [index design](3.4.04_Index_Design.md).
@@ -22,7 +63,6 @@
 - **Type — only if the database offers a choice:**
   - Postgres: `CREATE INDEX ... USING btree | hash | gin | gist | brin` — `btree` is the default;
   - MySQL InnoDB: B-tree for normal indexes; `FULLTEXT` and `SPATIAL` as separate kinds.
-- **Later** — drop it, rebuild it, or create it without blocking writes (`CREATE INDEX CONCURRENTLY`, Postgres).
 
 Not chosen here: B-tree vs LSM-tree — it came with the database
 ([where that choice is made](3.4.02_Choosing_an_Engine.md#b-tree-or-lsm--where-is-that-choice-made)).
@@ -47,72 +87,7 @@ Check with `EXPLAIN`: is the index used, and how many rows are read?
 
 </details>
 
-### Index on a status column — when?
-<details><summary>Show answer</summary>
-
-**Verdict:** the searched value matches a large share of the rows, so the database judges a full table read cheaper
-than the index.
-
-**Reasoning:** say `status = 'PAID'` on 90% of 1 million orders. Through the index, each match costs a separate jump to
-its row — 900,000 jumps to scattered spots. Reading the table start to end is faster.
-
-**Trade-off:** the same index wins for a rare value — `status = 'FAILED'` on 0.1% of rows. Ways to keep that win:
-- Index only the rare rows: a partial index, `CREATE INDEX ... WHERE status = 'FAILED'` (Postgres; SQL Server calls it
-  a filtered index).
-- Search `status` together with a column that narrows well, in one
-  [composite index](3.4.04_Index_Design.md#what-is-a-composite-index).
-
-</details>
-
-### Table with 10 indexes, inserts slow — why?
-<details><summary>Show answer</summary>
-
-**Verdict:** every insert writes the row and a new entry into each of the 10 indexes. Drop the indexes no query uses
-(Postgres: `idx_scan = 0` in `pg_stat_user_indexes`; MySQL: `sys.schema_unused_indexes`).
-
-**Reasoning:**
-- each index is its own B-tree: the new key goes into its own leaf page, plus a WAL record → one insert, 11 writes;
-- for columns with scattered values (`user_id`, `email`), the right leaf page is often not in memory → a disk read
-  before each write;
-- updates pay too, whenever they change an indexed column.
-
-**Trade-off:** dropping an index that a rare query needs makes that query read the whole table. Such a query can run
-on a read replica instead.
-
-</details>
-
-### Indexed column updated all the time — what's the cost?
-<details><summary>Show answer</summary>
-
-**Verdict:** take `last_seen_at`, set on every request, with an index on it. Each update also moves the entry inside
-that index — removed from one leaf page, added to another — plus WAL records.
-
-**Reasoning:**
-- the index is sorted by that column, so the new value belongs in a different place in the tree;
-- Postgres: an update that changes an indexed column can't be a **HOT update** (one that leaves the indexes alone) —
-  every index on the table gets a new entry, not only this one.
-
-**Trade-off:**
-- no frequent query filters on that column → drop the index;
-- or write the column less often — once a minute instead of every request;
-- a frequent query needs it → keep it and pay the write cost.
-
-</details>
-
 ## Index type per column
-
-### Price range search — which index type?
-<details><summary>Show answer</summary>
-
-**Verdict:** a plain B-tree index — the default.
-
-**Reasoning:** keys sit sorted, so `price BETWEEN 50 AND 100` = find 50, then read forward to 100. The same order
-serves `<`, `>` and `ORDER BY price`.
-
-**Trade-off:** a hash index (Postgres `USING hash`) serves only `=`: hashing scatters 50 and 51 to unrelated places.
-A B-tree handles `=` as well, so a hash index rarely pays off.
-
-</details>
 
 ### Match inside a JSON field — which index?
 <details><summary>Show answer</summary>

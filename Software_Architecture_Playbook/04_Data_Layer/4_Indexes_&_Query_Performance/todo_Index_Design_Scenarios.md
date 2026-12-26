@@ -21,23 +21,6 @@ CREATE INDEX idx_users_email_lower ON users (LOWER(email));  -- Postgres
 
 </details>
 
-### Prefix search `'john%'` — does an index help?
-<details><summary>Show answer</summary>
-
-**Verdict:** yes — a B-tree on the column serves `LIKE 'john%'`.
-
-**Reasoning:** like a phone book: every value starting with "john" sits in one stretch — find the first, read until
-the prefix changes. `LIKE '%john'` and `LIKE '%john%'` have no fixed start, so the whole index or table is read.
-
-**Trade-off:**
-- Postgres with a non-C collation: a plain B-tree can't serve `LIKE` — create it with `text_pattern_ops`
-  (`CREATE INDEX ... (email text_pattern_ops)`) or use the C collation;
-- search that ignores case → needs an
-  [index on the expression](#where-loweremail---ignores-the-index-on-email--why);
-- search in the middle of the text → a different index type (in Postgres, a trigram index).
-
-</details>
-
 ### Two users must never share an email — what enforces it?
 <details><summary>Show answer</summary>
 
@@ -53,23 +36,6 @@ the prefix changes. `LIKE '%john'` and `LIKE '%john%'` have no fixed start, so t
 - the app must catch the error and turn it into "email already taken";
 - `Alice@x.com` and `alice@x.com` count as different → in Postgres, put the unique index on `LOWER(email)`; MySQL's
   default collation already ignores case.
-
-</details>
-
-### Deleting a user is slow, orders table is big — why?
-<details><summary>Show answer</summary>
-
-**Verdict:** `orders.user_id` has no index. For every deleted user, the database reads the whole orders table to check
-for orders that still point to it. Index the foreign key column.
-
-**Reasoning:**
-- a foreign key from `orders.user_id` to `users.id` means: before a user goes, the database checks that no order
-  points to it — or deletes those orders too, with `ON DELETE CASCADE`;
-- that check is a search by `user_id` in `orders`; without an index, it reads every row;
-- PostgreSQL never creates this index on its own; MySQL InnoDB does.
-
-**Trade-off:** one more index to update on every order insert — rarely a problem, since the app usually searches
-orders by user anyway.
 
 </details>
 
