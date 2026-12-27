@@ -13,13 +13,13 @@
   - 2.5. A combination (orders of one customer for a month)
   - 2.6. Another group: a word in a text, a map, similar meaning → an ordinary index doesn't fit
 - **3. Is an index needed**
-  - 3.1. Is the table large?
-  - 3.2. Does the query return a small part of the rows?
+  - + 3.1. Is the table large?
+  - + 3.2. Does the query return a small part of the rows?
   - deleted: 3.3. Does the query run often, or must it be fast? 
   - 3.4. Does an existing index already serve it?
-- **4. Type**
-  - 4.1. B-tree: everything from 2.1–2.5
-  - 4.2. Hash: only 2.1
+- + **4. Type**
+  - + 4.1. B-tree: everything from 2.1–2.5
+  - + 4.2. Hash: only 2.1
 - **5. Columns**
   - 5.1. One or several (composite)?
   - 5.2. In what order: equality first, then range or sorting
@@ -32,12 +32,12 @@
   - 7.2. Partial: not all rows are in the index
   - 7.3. Expression: index on a computed value, e.g. `LOWER(email)`
 - **8. Check**
-  - 8.1. Does the database use the index (`EXPLAIN`)?
+  - + 8.1. Does the database use the index (`EXPLAIN`)?
   - 8.2. If not, why?
 - **9. Cost of this index**
   - 9.1. How much slower are the writes?
   - 9.2. How much space does it take?
-  - 9.3. Are there indexes nobody uses?
+  - + 9.3. Are there indexes nobody uses?
 - **10. Primary key** — chosen once, when the table is created
   - 10.1. Which key: sequential or random?
   - 10.2. Are the rows stored on disk in its order (clustered)?

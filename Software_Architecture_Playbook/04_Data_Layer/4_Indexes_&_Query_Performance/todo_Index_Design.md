@@ -50,60 +50,6 @@ Whether they also differ in the [value](#what-can-an-index-entry-hold) depends o
 
 </details>
 
-### What is a composite index?
-<details><summary>Show answer</summary>
-
-One key built from several columns, in a fixed order:
-
-```sql
-CREATE INDEX idx_people_name ON people (last_name, first_name);
-```
-
-Entries are sorted by `last_name`; rows with the same last name are sorted by `first_name`. 
-
-Other names: multicolumn index, concatenated index.
-
-</details>
-
-### Index on (A, B) — which searches can use it?
-<details><summary>Show answer</summary>
-
-Phone book sorted by `(last_name, first_name)`:
-- `last_name = 'Smith'` — yes: all Smiths sit together.
-- `last_name = 'Smith' AND first_name = 'Alice'` — yes: one spot inside the Smiths.
-- `last_name = 'Smith' AND first_name > 'M'` — yes: one stretch inside the Smiths.
-- `first_name = 'Alice'` alone — no: the Alices are spread across every last name, so the database reads everything.
-
-**Leftmost-prefix rule:** columns are used from the left, without gaps. With `(A, B, C)`:
-- A, A + B, A + B + C — the index **seeks** on all of them: it jumps straight to the matching stretch.
-- A + C — seeks on A only; C is **filtered**: checked entry by entry inside that stretch.
-- A range on A stops the prefix: `A > x AND B = y` seeks on A only; B is filtered.
-
-**Exception — skip scan:** MySQL 8, Oracle and PostgreSQL 18 can skip the first column, running one small search for
-`first_name = 'Alice'` under each distinct `last_name`. It pays off only when the skipped column has few distinct
-values (low cardinality); `last_name` has many.
-
-</details>
-
-### Composite index — how do you pick column order?
-<details><summary>Show answer</summary>
-
-Query: `WHERE country = 'DE' AND age > 60`.
-- `(country, age)` — all German rows sit together, sorted by age: jump to DE, find the first age above 60, read to the
-  end of DE.
-- `(age, country)` — `age > 60` covers every country; the index reads all those entries and checks `country` one by
-  one.
-
-Inside a range of the first column, the second column is not sorted, so it is only filtered, never used to seek.
-Rules:
-- **Equality before range** — columns compared with `=` or `IN` go first; the column with `>`, `<` or `BETWEEN`
-  goes last.
-- **Solo queries go first** — a column that some query filters on alone goes first, or that query can't use the index
-  ([leftmost-prefix rule](#index-on-a-b--which-searches-can-use-it)).
-- **Not "most selective first"** — with `=` on both columns, either order jumps to the same entries.
-
-</details>
-
 ### What can an index entry hold?
 <details><summary>Show answer</summary>
 

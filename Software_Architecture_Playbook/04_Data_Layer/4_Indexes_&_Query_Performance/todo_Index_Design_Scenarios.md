@@ -39,58 +39,6 @@ CREATE INDEX idx_users_email_lower ON users (LOWER(email));  -- Postgres
 
 </details>
 
-### Index on (last_name, first_name); search by first name reads the whole table — why?
-<details><summary>Show answer</summary>
-
-**Verdict:** the index is sorted by last name first, so it can't find first names. Add an index that starts with
-`first_name`.
-
-**Reasoning:** as in a phone book, the Alices are spread across every last name — there is no single stretch to read.
-A [composite index](#what-is-a-composite-index) serves a search only
-[from its first column](#index-on-a-b--which-searches-can-use-it).
-
-**Trade-off:**
-- A second index costs disk and slows every write.
-- Swapping the order to `(first_name, last_name)` avoids a second index, but breaks last-name-only search.
-- If first-name search is rare, the full read may be the cheaper choice.
-
-</details>
-
-### Orders filtered by customer and a date range — which index?
-<details><summary>Show answer</summary>
-
-**Verdict:** `(customer_id, created_at)`.
-
-**Reasoning:** one customer's orders sit together, sorted by date — jump to the customer, read one stretch. With
-`(created_at, customer_id)`, the date range spans every customer's orders, and `customer_id` is checked one entry at a
-time ([column order](#composite-index--how-do-you-pick-column-order)).
-
-**Trade-off:** this index does nothing for "all orders in a date range" across customers — that query needs its own
-index that starts with `created_at`.
-
-</details>
-
-### Search form with 6 optional filters — which indexes?
-<details><summary>Show answer</summary>
-
-**Verdict:** a few indexes for the most used filters, not one per combination; let the database combine them.
-
-**Reasoning:** product search with filters on category, brand, price, color, size and rating, in any mix — 63
-combinations.
-- a composite index serves a search only [from its first column](#index-on-a-b--which-searches-can-use-it), so no
-  small set of composite indexes covers them all;
-- start with the filters that are used most and cut the most rows (e.g. `category_id`);
-- Postgres and MySQL can combine several single-column indexes in one query (Postgres: bitmap scan; MySQL: index
-  merge);
-- the slow-query log shows which combinations really matter → add a composite index for those.
-
-**Trade-off:**
-- each extra index slows writes;
-- combining indexes is slower than one exact composite index;
-- many free filters plus text search → a search engine fits better.
-
-</details>
-
 ### Rows grew after updates; reading them got slower — why?
 <details><summary>Show answer</summary>
 
