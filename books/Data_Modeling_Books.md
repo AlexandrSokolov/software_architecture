@@ -62,3 +62,7 @@ Goal: deeper knowledge of data modeling in general, beyond DDIA Ch. 3.
 - Easy start: *Database Design for Mere Mortals*. Deep and complete: *Data Modeling Essentials*.
 - Skip for now: Data Vault, Silverston, Hay, Kent, Halpin. They are for modeling as a full-time job.
 - Skipped from the Redgate lists: books tied to one product (MS Access, MySQL, SQL Server) and "For Dummies" titles.
+
+
+TODO
+Маркуса Винанда, SQL Performance Explained (бесплатно на сайте use-the-index-luke.com)
