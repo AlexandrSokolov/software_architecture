@@ -135,3 +135,42 @@
 - `4.2.06_In_Memory_Databases.md` — «Redis as the only database», «Memcached vs Redis» — в 5.3 и 8.1
 - `3.4.13_Search_Engines.md` — «база или поисковый движок» — в 4.6 и 5.5
 - `3.4.07_Cloud_Data_Warehouses.md` — пустой, тема в 4.9
+
+
+
+### JSON in each database — strengths and limits?
+<details><summary>Show answer</summary>
+
+**Works with JSON well:**
+
+- **MongoDB** (document)
+  - **Strength** — search, range and sorting by any indexed field, also inside lists; changes a single field
+  - **Limit** — 16 MB per document, no foreign keys, joins are weak
+- **PostgreSQL, `JSONB`** (relational)
+  - **Strength** — joins, constraints and transactions together with other tables; one GIN index finds an exact match in
+    any field
+  - **Limit** — range and sorting need a separate B-tree index for each field, and it can't be built for a field inside
+    a list; a change of one field writes the whole JSON again
+- **Redis, JSON type** (key-value)
+  - **Strength** — very fast by key, changes a single nested field
+  - **Limit** — all data is in memory, the last writes can be lost; search by fields only with Redis Search
+- **DynamoDB** (key-value)
+  - **Strength** — scales over many machines by itself, changes a single nested field
+  - **Limit** — 400 KB per record, indexes only on top-level fields
+- **Elasticsearch** (search engine)
+  - **Strength** — full-text search
+  - **Limit** — usually a copy of the main data, slightly behind it
+- **ClickHouse** (analytics)
+  - **Strength** — totals over many records, reads only the needed fields
+  - **Limit** — not for frequent changes of single records
+
+**Only looks like support:**
+
+- **Cassandra** (wide-column) — `INSERT JSON` exists, but the fields go to columns declared in advance
+- **Neo4j** (graph) — nested JSON only as text, no search inside it
+
+JSON-столбец в реляционной базе или document-база
+PostgreSQL с `JSONB` и GIN-индексом против document-базы: какие запросы по полям внутри JSON умеет каждая, 
+когда хватает PostgreSQL
+
+</details>
