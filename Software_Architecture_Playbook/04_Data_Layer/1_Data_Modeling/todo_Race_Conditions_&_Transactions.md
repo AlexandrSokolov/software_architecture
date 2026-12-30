@@ -135,3 +135,12 @@ crash in the middle, only some of them are changed.
 relational database is a better choice.
 
 </details>
+
+## TODO — wide-column (Cassandra)
+
+- Dual write inside one database: the same data in several tables, one write succeeds, the other fails
+- Batch: all or nothing, but without isolation, and slower. What exactly is guaranteed, inside one partition and across
+  several?
+- Last write wins: two requests change the same column, one change is silently lost (lost update). How to avoid it?
+- `INSERT ... IF NOT EXISTS`, `UPDATE ... IF`: compare-and-set, like `SET NX` in Redis, but slower. When is it worth it?
+- Cassandra 6: ACID transactions over several partitions (alpha in 2026) — check the current state
