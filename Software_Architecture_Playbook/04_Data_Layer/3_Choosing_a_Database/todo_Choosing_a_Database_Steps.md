@@ -174,3 +174,59 @@ PostgreSQL с `JSONB` и GIN-индексом против document-базы: к
 когда хватает PostgreSQL
 
 </details>
+
+### How to store key-value data in a relational database?
+<details><summary>Show answer</summary>
+
+**A table with the key as the primary key, and the value, usually JSON:**
+
+```sql
+CREATE TABLE sessions (
+  token      varchar(64) PRIMARY KEY,   -- key
+  data       json NOT NULL,             -- value
+  expires_at timestamp NOT NULL
+);
+```
+
+**The same features, in another way:**
+
+- **Create only if it doesn't exist** — the primary key rejects a duplicate
+- **Counter** — `UPDATE ... SET count = count + 1`
+- **Sorted data** — a B-tree index
+- **TTL** — not built in: queries check `expires_at`, and a cleanup job deletes old rows
+
+**What you get in addition** — transactions together with other tables, and search by other fields.
+
+**When a separate key-value store is better** — a very high load, too much data for one machine, or ready features are
+needed, e.g. TTL.
+
+</details>
+
+### Which key-value features are hard to get in a relational database?
+<details><summary>Show answer</summary>
+
+**TTL and the rank in a sorted set.**
+
+**TTL (time to live)** — possible, but usually not built in:
+
+- **Rows are related** — e.g. a user expires, but orders still point to this user: delete them too, or keep the user?
+  Key-value records are independent, so there is no such question.
+- **Deleting is expensive** — each delete changes the table, its indexes and the log on disk. An in-memory key-value
+  store only frees the memory.
+- **Different purpose** — a relational database usually keeps the main data, which must not disappear by itself. TTL is
+  for temporary data, e.g. sessions, codes.
+
+**Rank in a sorted set** — e.g. "what place am I in?", N is the number of players:
+
+- **Relational — O(N):** an index on `score` gives the top 10 fast, but it doesn't know the position of a row. All
+  players with a higher score have to be counted.
+- **Redis — O(log N):** a sorted set also stores how many items each step skips, so it doesn't count them one by one.
+
+  ```text
+  leaderboard   →   1500 Anna, 1200 Ben, 900 Tom
+
+  Relational:   SELECT count(*) + 1 FROM players WHERE score > 900   →   3
+  Redis:        ZREVRANK leaderboard Tom                             →   2, counted from 0
+  ```
+
+</details>
