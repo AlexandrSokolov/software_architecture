@@ -1,0 +1,4 @@
+- **JPA and Spring Data: the application sets the ID itself**
+  - `save()` calls `merge`, an extra `SELECT`
+  - `Persistable`: how `save()` knows that the entity is new
+  - a new ID column only for the framework: is it a good reason?
