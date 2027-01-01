@@ -2,6 +2,15 @@
 
 По важности. Последний пункт самый быстрый: одна карточка.
 
+### moved from oold bandwidth
+
+conclusions, must be in deep dive:
+**It fits:** the network of one server carries 1.25 GB per second, so this is about 1%.
+Even with 10 KB per request it is only 8%, so without photos and other files there is usually no problem.
+
+**In an estimation, this is not calculated:** compare the peak QPS with the known range of the system, separately for
+reads and writes. An optimization only moves the real value closer to the upper or the lower end of that range.
+
 ### 1. Несколько пользователей берут одно и то же
 
 **Куда:** `3.4.05_Deep_Dives.md`, карточка вида `… — which options?`.
